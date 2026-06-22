@@ -1,0 +1,36 @@
+@model List<Invoice>
+@{
+    ViewData["Title"] = "Invoices";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Invoices</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New invoice</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">No invoices yet. <a asp-action="Create">Create your first invoice</a>.</p>
+        }
+        else
+        {
+            <table class="table table-hover mb-0 align-middle">
+                <thead><tr><th>Number</th><th>Customer</th><th>Issue date</th><th>Due date</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                @foreach (var inv in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@inv.Id">@inv.InvoiceNumber</a></td>
+                        <td>@inv.Customer?.Name</td>
+                        <td>@inv.IssueDate.ToString("yyyy-MM-dd")</td>
+                        <td>@(inv.DueDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td><span class="badge text-bg-@(inv.Status == InvoiceStatus.Paid ? "success" : inv.Status == InvoiceStatus.Cancelled ? "secondary" : inv.Status == InvoiceStatus.Issued ? "info" : "light") text-dark">@inv.Status</span></td>
+                        <td class="text-end">@inv.Total.ToString("C")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

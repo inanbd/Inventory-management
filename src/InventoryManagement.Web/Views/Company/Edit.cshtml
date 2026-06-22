@@ -1,0 +1,19 @@
+@model CompanyFormViewModel
+@{
+    ViewData["Title"] = "Edit company";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-3">Edit company details</h2>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <partial name="_CompanyFields" model="Model" />
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a asp-action="Details" class="btn btn-link">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

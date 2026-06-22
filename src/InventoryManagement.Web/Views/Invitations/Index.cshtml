@@ -1,0 +1,98 @@
+@model List<CompanyInvitation>
+@{
+    ViewData["Title"] = "Team";
+    var members = ViewBag.Members as List<ApplicationUser> ?? new List<ApplicationUser>();
+}
+<h2 class="mb-4">Team &amp; invitations</h2>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header">Invite a user</div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input name="Email" type="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select name="Role" class="form-select">
+                            <option value="@Roles.Member">Member</option>
+                            <option value="@Roles.Owner">Owner</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Create invitation</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header">Members (@members.Count)</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var m in members)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@m.FullName<br /><span class="text-muted small">@m.Email</span></span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header">Invitations</div>
+            <div class="card-body p-0">
+                @if (Model.Count == 0)
+                {
+                    <p class="text-muted p-3 mb-0">No invitations yet.</p>
+                }
+                else
+                {
+                    <table class="table mb-0 align-middle">
+                        <thead><tr><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var inv in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @inv.Email
+                                    @if (inv.IsValid)
+                                    {
+                                        var link = Url.Action("Register", "Account", new { token = inv.Token }, Context.Request.Scheme);
+                                        <div class="input-group input-group-sm mt-1">
+                                            <input class="form-control" value="@link" readonly onclick="this.select()" />
+                                        </div>
+                                    }
+                                </td>
+                                <td>@inv.Role</td>
+                                <td>
+                                    @if (inv.Status == InvitationStatus.Pending && inv.ExpiresAt <= DateTime.UtcNow)
+                                    {
+                                        <span class="badge text-bg-secondary">Expired</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-@(inv.Status == InvitationStatus.Accepted ? "success" : inv.Status == InvitationStatus.Revoked ? "secondary" : "warning")">@inv.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (inv.IsValid)
+                                    {
+                                        <form asp-action="Revoke" method="post" onsubmit="return confirm('Revoke this invitation?');">
+                                            <input type="hidden" name="id" value="@inv.Id" />
+                                            <button class="btn btn-sm btn-outline-danger">Revoke</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+        <p class="text-muted small mt-2">Share the invite link with the invited person. They'll register using that link and join your company automatically.</p>
+    </div>
+</div>

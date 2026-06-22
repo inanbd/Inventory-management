@@ -1,0 +1,45 @@
+@model List<Equipment>
+@{
+    ViewData["Title"] = "Inventory";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Inventory</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Add equipment</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">No equipment yet. <a asp-action="Create">Add your first item</a>.</p>
+        }
+        else
+        {
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr><th>Name</th><th>SKU</th><th class="text-end">Unit price</th><th class="text-end">In stock</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name @if (!string.IsNullOrEmpty(item.Unit)) { <span class="text-muted small">/ @item.Unit</span> }</td>
+                        <td>@(item.Sku ?? "—")</td>
+                        <td class="text-end">@item.UnitPrice.ToString("C")</td>
+                        <td class="text-end">
+                            <span class="badge text-bg-@(item.QuantityInStock <= 5 ? "warning" : "light") text-dark">@item.QuantityInStock</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="AdjustStock" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Stock</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Delete @item.Name?');">
+                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

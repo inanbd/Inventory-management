@@ -1,0 +1,64 @@
+@model Invoice
+@{
+    ViewData["Title"] = $"Invoice {Model.InvoiceNumber}";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Invoice @Model.InvoiceNumber</h2>
+    <a asp-action="Index" class="btn btn-link">Back to invoices</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-muted">Customer</h6>
+                <p class="mb-1"><strong>@Model.Customer?.Name</strong></p>
+                @if (!string.IsNullOrEmpty(Model.Customer?.Email)) { <p class="mb-1 small">@Model.Customer!.Email</p> }
+                @if (!string.IsNullOrEmpty(Model.Customer?.Address)) { <p class="mb-1 small">@Model.Customer!.Address</p> }
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-1"><span class="text-muted">Issue date:</span> @Model.IssueDate.ToString("yyyy-MM-dd")</p>
+                <p class="mb-1"><span class="text-muted">Due date:</span> @(Model.DueDate?.ToString("yyyy-MM-dd") ?? "—")</p>
+                <p class="mb-1"><span class="text-muted">Status:</span> <span class="badge text-bg-info">@Model.Status</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Line total</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr>
+                <td>@line.Description</td>
+                <td class="text-end">@line.Quantity</td>
+                <td class="text-end">@line.UnitPrice.ToString("C")</td>
+                <td class="text-end">@line.LineTotal.ToString("C")</td>
+            </tr>
+        }
+        </tbody>
+        <tfoot>
+            <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">@Model.Subtotal.ToString("C")</td></tr>
+            <tr><td colspan="3" class="text-end">Tax (@Model.TaxRate%)</td><td class="text-end">@Model.TaxAmount.ToString("C")</td></tr>
+            <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">@Model.Total.ToString("C")</td></tr>
+        </tfoot>
+    </table>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Notes))
+{
+    <div class="card shadow-sm mb-3"><div class="card-body"><h6 class="text-muted">Notes</h6><p class="mb-0">@Model.Notes</p></div></div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h6 class="text-muted">Update status</h6>
+        <form asp-action="SetStatus" method="post" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <select name="status" class="form-select w-auto" asp-items="Html.GetEnumSelectList<InvoiceStatus>()"></select>
+            <button class="btn btn-primary">Update</button>
+        </form>
+    </div>
+</div>

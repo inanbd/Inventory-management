@@ -1,0 +1,256 @@
+@model InvoiceFormViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "New invoice";
+    var equipmentJson = JsonSerializer.Serialize(Model.AvailableEquipment.Select(e => new
+    {
+        id = e.Id,
+        name = e.Name,
+        unitPrice = e.UnitPrice
+    }));
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">New invoice</h2>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</div>
+
+<form asp-action="Create" method="post" id="invoiceForm">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CustomerId" class="form-label"></label>
+                            <div class="input-group">
+                                <select asp-for="CustomerId" id="customerSelect" class="form-select">
+                                    <option value="">-- Select customer --</option>
+                                    @foreach (var c in Model.AvailableCustomers)
+                                    {
+                                        <option value="@c.Id">@c.Name</option>
+                                    }
+                                </select>
+                                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#customerModal">+ New</button>
+                            </div>
+                            <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="InvoiceNumber" class="form-label"></label>
+                            <input asp-for="InvoiceNumber" class="form-control" />
+                            <span asp-validation-for="InvoiceNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="IssueDate" class="form-label"></label>
+                            <input asp-for="IssueDate" class="form-control" type="date" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="DueDate" class="form-label"></label>
+                            <input asp-for="DueDate" class="form-control" type="date" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<InvoiceStatus>()"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Line items</span>
+                    <span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#equipmentModal">+ New item</button>
+                        <button type="button" class="btn btn-sm btn-primary" id="addLineBtn">+ Add line</button>
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0 align-middle" id="linesTable">
+                        <thead>
+                            <tr><th style="width:35%">Item</th><th>Description</th><th style="width:90px">Qty</th><th style="width:130px">Unit price</th><th style="width:120px" class="text-end">Total</th><th></th></tr>
+                        </thead>
+                        <tbody id="linesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Summary</h5>
+                    <div class="d-flex justify-content-between"><span>Subtotal</span><span id="subtotalLabel">0.00</span></div>
+                    <div class="d-flex justify-content-between align-items-center my-2">
+                        <label asp-for="TaxRate" class="mb-0"></label>
+                        <input asp-for="TaxRate" class="form-control form-control-sm w-auto text-end" id="taxRate" type="number" step="0.01" min="0" max="100" style="width:90px" />
+                    </div>
+                    <div class="d-flex justify-content-between"><span>Tax</span><span id="taxLabel">0.00</span></div>
+                    <hr />
+                    <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span id="totalLabel">0.00</span></div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Create invoice</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@* Quick-add customer modal *@
+<div class="modal fade" id="customerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">New customer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-2"><label class="form-label">Name</label><input id="newCustomerName" class="form-control" /></div>
+                <div class="mb-2"><label class="form-label">Email</label><input id="newCustomerEmail" class="form-control" /></div>
+                <div class="mb-2"><label class="form-label">Phone</label><input id="newCustomerPhone" class="form-control" /></div>
+                <div class="text-danger small" id="customerError"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" id="saveCustomerBtn">Save customer</button></div>
+        </div>
+    </div>
+</div>
+
+@* Quick-add equipment modal *@
+<div class="modal fade" id="equipmentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">New equipment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-2"><label class="form-label">Name</label><input id="newEqName" class="form-control" /></div>
+                <div class="mb-2"><label class="form-label">Unit price</label><input id="newEqPrice" class="form-control" type="number" step="0.01" min="0" value="0" /></div>
+                <div class="mb-2"><label class="form-label">Opening stock</label><input id="newEqStock" class="form-control" type="number" min="0" value="0" /></div>
+                <div class="text-danger small" id="equipmentError"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" id="saveEquipmentBtn">Save equipment</button></div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const equipment = @Html.Raw(equipmentJson);
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        let lineIndex = 0;
+
+        function equipmentOptions(selectedId) {
+            let html = '<option value="">-- Custom / select item --</option>';
+            for (const e of equipment) {
+                const sel = selectedId == e.id ? 'selected' : '';
+                html += `<option value="${e.id}" data-price="${e.unitPrice}" data-name="${e.name.replace(/"/g, '&quot;')}" ${sel}>${e.name}</option>`;
+            }
+            return html;
+        }
+
+        function addLine() {
+            const i = lineIndex++;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><select name="Lines[${i}].EquipmentId" class="form-select form-select-sm eq-select">${equipmentOptions()}</select></td>
+                <td><input name="Lines[${i}].Description" class="form-control form-control-sm desc" /></td>
+                <td><input name="Lines[${i}].Quantity" class="form-control form-control-sm qty text-end" type="number" min="1" value="1" /></td>
+                <td><input name="Lines[${i}].UnitPrice" class="form-control form-control-sm price text-end" type="number" step="0.01" min="0" value="0" /></td>
+                <td class="text-end line-total">0.00</td>
+                <td><button type="button" class="btn btn-sm btn-outline-danger remove-line">&times;</button></td>`;
+            document.getElementById('linesBody').appendChild(tr);
+            wireRow(tr);
+            recalculate();
+        }
+
+        function wireRow(tr) {
+            const eqSelect = tr.querySelector('.eq-select');
+            const desc = tr.querySelector('.desc');
+            const price = tr.querySelector('.price');
+            eqSelect.addEventListener('change', () => {
+                const opt = eqSelect.selectedOptions[0];
+                if (opt && opt.value) {
+                    if (!desc.value) desc.value = opt.dataset.name;
+                    price.value = parseFloat(opt.dataset.price).toFixed(2);
+                }
+                recalculate();
+            });
+            tr.querySelector('.qty').addEventListener('input', recalculate);
+            price.addEventListener('input', recalculate);
+            tr.querySelector('.remove-line').addEventListener('click', () => { tr.remove(); recalculate(); });
+        }
+
+        function recalculate() {
+            let subtotal = 0;
+            for (const tr of document.querySelectorAll('#linesBody tr')) {
+                const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+                const price = parseFloat(tr.querySelector('.price').value) || 0;
+                const total = qty * price;
+                tr.querySelector('.line-total').textContent = total.toFixed(2);
+                subtotal += total;
+            }
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const tax = subtotal * (taxRate / 100);
+            document.getElementById('subtotalLabel').textContent = subtotal.toFixed(2);
+            document.getElementById('taxLabel').textContent = tax.toFixed(2);
+            document.getElementById('totalLabel').textContent = (subtotal + tax).toFixed(2);
+        }
+
+        async function quickPost(url, data, errorEl) {
+            const fd = new FormData();
+            fd.append('__RequestVerificationToken', token);
+            for (const [k, v] of Object.entries(data)) fd.append(k, v);
+            const resp = await fetch(url, { method: 'POST', body: fd });
+            if (!resp.ok) {
+                const err = await resp.json().catch(() => ({ message: 'Something went wrong.' }));
+                errorEl.textContent = err.message || 'Something went wrong.';
+                return null;
+            }
+            return await resp.json();
+        }
+
+        document.getElementById('addLineBtn').addEventListener('click', addLine);
+        document.getElementById('taxRate').addEventListener('input', recalculate);
+
+        document.getElementById('saveCustomerBtn').addEventListener('click', async () => {
+            const errorEl = document.getElementById('customerError');
+            errorEl.textContent = '';
+            const result = await quickPost('@Url.Action("QuickCreate", "Customers")', {
+                name: document.getElementById('newCustomerName').value,
+                email: document.getElementById('newCustomerEmail').value,
+                phone: document.getElementById('newCustomerPhone').value
+            }, errorEl);
+            if (result) {
+                const sel = document.getElementById('customerSelect');
+                const opt = new Option(result.name, result.id, true, true);
+                sel.add(opt);
+                bootstrap.Modal.getInstance(document.getElementById('customerModal')).hide();
+            }
+        });
+
+        document.getElementById('saveEquipmentBtn').addEventListener('click', async () => {
+            const errorEl = document.getElementById('equipmentError');
+            errorEl.textContent = '';
+            const result = await quickPost('@Url.Action("QuickCreate", "Inventory")', {
+                name: document.getElementById('newEqName').value,
+                unitPrice: document.getElementById('newEqPrice').value || '0',
+                quantityInStock: document.getElementById('newEqStock').value || '0'
+            }, errorEl);
+            if (result) {
+                equipment.push({ id: result.id, name: result.name, unitPrice: result.unitPrice });
+                for (const sel of document.querySelectorAll('.eq-select')) {
+                    const current = sel.value;
+                    sel.innerHTML = equipmentOptions(current);
+                }
+                bootstrap.Modal.getInstance(document.getElementById('equipmentModal')).hide();
+            }
+        });
+
+        // Start with one line row.
+        addLine();
+    </script>
+}

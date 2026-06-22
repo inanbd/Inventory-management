@@ -1,0 +1,19 @@
+@model CompanyFormViewModel
+@{
+    ViewData["Title"] = "Create company";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-1">Set up your company</h2>
+        <p class="text-muted">Add your company's basic information to get started.</p>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <partial name="_CompanyFields" model="Model" />
+                    <button type="submit" class="btn btn-primary">Create company</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,24 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+*.user
+*.suo
+
+# .NET
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Rider / VS / VS Code
+.idea/
+.vs/
+.vscode/
+
+# Uploaded files (user content)
+src/InventoryManagement.Web/wwwroot/uploads/logos/*
+!src/InventoryManagement.Web/wwwroot/uploads/logos/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

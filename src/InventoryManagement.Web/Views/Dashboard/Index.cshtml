@@ -1,0 +1,76 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">@Model.CompanyName</h2>
+    <a asp-controller="Invoices" asp-action="Create" class="btn btn-primary">+ New invoice</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary shadow-sm">
+            <div class="card-body">
+                <div class="small text-uppercase">Equipment items</div>
+                <div class="fs-2 fw-bold">@Model.EquipmentCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success shadow-sm">
+            <div class="card-body">
+                <div class="small text-uppercase">Customers</div>
+                <div class="fs-2 fw-bold">@Model.CustomerCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info shadow-sm">
+            <div class="card-body">
+                <div class="small text-uppercase">Invoices</div>
+                <div class="fs-2 fw-bold">@Model.InvoiceCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning shadow-sm">
+            <div class="card-body">
+                <div class="small text-uppercase">Low stock (&le; 5)</div>
+                <div class="fs-2 fw-bold">@Model.LowStockCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent invoices</span>
+        <span class="text-muted small">Outstanding: <strong>@Model.OutstandingTotal.ToString("C")</strong></span>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.RecentInvoices.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">No invoices yet. <a asp-controller="Invoices" asp-action="Create">Create your first one</a>.</p>
+        }
+        else
+        {
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>Number</th><th>Customer</th><th>Date</th><th>Status</th><th class="text-end">Total</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var inv in Model.RecentInvoices)
+                {
+                    <tr>
+                        <td><a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id">@inv.InvoiceNumber</a></td>
+                        <td>@inv.Customer?.Name</td>
+                        <td>@inv.IssueDate.ToString("yyyy-MM-dd")</td>
+                        <td>@inv.Status</td>
+                        <td class="text-end">@inv.Total.ToString("C")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

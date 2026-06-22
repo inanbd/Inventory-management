@@ -1,0 +1,36 @@
+@model StockAdjustViewModel
+@{
+    ViewData["Title"] = "Adjust stock";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-1">Adjust stock</h2>
+        <p class="text-muted">@Model.EquipmentName — current stock: <strong>@Model.CurrentQuantity</strong></p>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="AdjustStock" method="post">
+                    <input type="hidden" asp-for="EquipmentId" />
+                    <input type="hidden" asp-for="EquipmentName" />
+                    <input type="hidden" asp-for="CurrentQuantity" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="Type" class="form-label"></label>
+                        <select asp-for="Type" asp-items="Html.GetEnumSelectList<StockMovementType>()" class="form-select"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Quantity" class="form-label"></label>
+                        <input asp-for="Quantity" class="form-control" type="number" min="1" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Note" class="form-label"></label>
+                        <input asp-for="Note" class="form-control" placeholder="Optional reason" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Apply</button>
+                    <a asp-action="Index" class="btn btn-link">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
