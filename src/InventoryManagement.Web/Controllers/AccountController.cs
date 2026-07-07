@@ -69,6 +69,15 @@ public class AccountController : Controller
                 ModelState.AddModelError(string.Empty, "This invitation is invalid or has expired.");
                 return View(model);
             }
+
+            // The invitation is bound to a specific email address; don't let the
+            // link be used to register a different (arbitrary) account.
+            if (!string.Equals(model.Email, invitation.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                ModelState.AddModelError(nameof(model.Email),
+                    "This invitation was sent to a different email address.");
+                return View(model);
+            }
         }
 
         var user = new ApplicationUser

@@ -216,6 +216,18 @@
         document.getElementById('addLineBtn').addEventListener('click', addLine);
         document.getElementById('taxRate').addEventListener('input', recalculate);
 
+        // Re-number line inputs to sequential, gap-free indices before posting.
+        // The default model binder stops at the first missing index, so removing
+        // a middle row would otherwise drop every line after the gap.
+        document.getElementById('invoiceForm').addEventListener('submit', () => {
+            const rows = document.querySelectorAll('#linesBody tr');
+            rows.forEach((tr, i) => {
+                tr.querySelectorAll('[name^="Lines["]').forEach(el => {
+                    el.name = el.name.replace(/^Lines\[\d+\]/, `Lines[${i}]`);
+                });
+            });
+        });
+
         document.getElementById('saveCustomerBtn').addEventListener('click', async () => {
             const errorEl = document.getElementById('customerError');
             errorEl.textContent = '';

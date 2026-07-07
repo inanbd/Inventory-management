@@ -18,17 +18,20 @@ public class CompanyController : Controller
 
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly ICurrentUserContext _currentUser;
     private readonly IWebHostEnvironment _environment;
 
     public CompanyController(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
         ICurrentUserContext currentUser,
         IWebHostEnvironment environment)
     {
         _db = db;
         _userManager = userManager;
+        _signInManager = signInManager;
         _currentUser = currentUser;
         _environment = environment;
     }
@@ -76,6 +79,10 @@ public class CompanyController : Controller
         user.CompanyId = company.Id;
         await _userManager.UpdateAsync(user);
         await _userManager.AddToRoleAsync(user, Roles.Owner);
+
+        // Refresh the auth cookie so the newly granted Owner role takes effect
+        // immediately (otherwise it wouldn't appear until the next sign-in).
+        await _signInManager.RefreshSignInAsync(user);
 
         TempData["Success"] = "Company created successfully.";
         return RedirectToAction(nameof(Details));

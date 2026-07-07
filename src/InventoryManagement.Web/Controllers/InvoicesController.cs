@@ -62,10 +62,18 @@ public class InvoicesController : CompanyScopedController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(InvoiceFormViewModel model)
     {
-        // Drop blank line rows submitted by the dynamic form.
+        // Drop blank line rows submitted by the dynamic form. Model binding has
+        // already validated every submitted index, so clear the line-item state
+        // and re-validate only the rows we're keeping (indices may have shifted).
         model.Lines = model.Lines
             .Where(l => l.EquipmentId is not null || !string.IsNullOrWhiteSpace(l.Description))
             .ToList();
+
+        foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Lines")).ToList())
+            ModelState.Remove(key);
+
+        for (var i = 0; i < model.Lines.Count; i++)
+            TryValidateModel(model.Lines[i], $"Lines[{i}]");
 
         if (model.Lines.Count == 0)
             ModelState.AddModelError(string.Empty, "Add at least one line item.");
